@@ -1,8 +1,7 @@
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 from .db import engine, Base, SessionLocal
-from . import models, schemas, crud   # <-- ajoute models ici
-
+from . import models, schemas, crud
 
 Base.metadata.create_all(bind=engine)
 app = FastAPI(title="Recipes Service")
@@ -45,3 +44,11 @@ def scale_recipe(rid: int, servings: int, db: Session = Depends(get_db)):
     for ing in scaled.ingredients:
         ing.qty = round(float(ing.qty) * factor, 2)
     return scaled
+
+@app.delete("/recipes/{rid}", status_code=204)
+def delete_recipe(rid: int, db: Session = Depends(get_db)):
+    rec = crud.get_recipe(db, rid)
+    if not rec:
+        raise HTTPException(status_code=404, detail="Recipe not found")
+    crud.delete_recipe(db, rid)
+    return {"status": "deleted"}

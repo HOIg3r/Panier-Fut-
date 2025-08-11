@@ -1,16 +1,15 @@
 from sqlalchemy.orm import Session
 from . import models, schemas
 
-def create_recipe(db: Session, data: schemas.RecipeCreate) -> models:
+def create_recipe(db: Session, data: schemas.RecipeCreate) -> models.Recipe:
     rec = models.Recipe(
         title=data.title,
         servings=data.servings,
         cuisines=data.cuisines,
         tags=data.tags,
     )
-
     db.add(rec)
-    db.flush() # Get rec.id
+    db.flush()  # get rec.id
 
     for ing in data.ingredients:
         db.add(models.RecipeIngredient(
@@ -34,3 +33,11 @@ def list_recipes(db: Session, cuisine: str | None = None, q: str | None = None):
     if q:
         query = query.filter(models.Recipe.title.ilike(f"%{q}%"))
     return query.order_by(models.Recipe.id.desc()).all()
+
+def delete_recipe(db: Session, recipe_id: int) -> None:
+    rec = get_recipe(db, recipe_id)
+    if rec:
+        db.delete(rec)
+        db.commit()
+    else:
+        raise ValueError(f"Recipe with id {recipe_id} not found")

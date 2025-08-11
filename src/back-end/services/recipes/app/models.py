@@ -11,7 +11,6 @@ class Recipe(Base):
     cuisines = Column(ARRAY(Text), nullable=False, default=list)
     tags = Column(ARRAY(Text), nullable=False, default=list)
 
-    # >>> relationship (pas Column) <<<
     ingredients = relationship(
         "RecipeIngredient",
         back_populates="recipe",

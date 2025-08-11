@@ -27,4 +27,3 @@ class RecipeOut(BaseModel):
 
     class Config:
         from_attributes = True
-
